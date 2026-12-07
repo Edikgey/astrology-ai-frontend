@@ -3,6 +3,7 @@ import React, { createContext, useContext, useCallback, useEffect, useRef, useSt
 import { useAuth } from "./AuthContext";
 import { billingRequest, getStripe, stripeConfigured, stripeSessionPrefix } from "../api/stripe";
 import { lavaRequest, checkoutUrl } from "../api/lava";
+import { showLavaWait, LAVA_TAB_CLOSED } from "../utils/lavaWait";
 import { canManageStripe } from '../utils/billingEligibility';
 import { providersFor, packBalance } from '../utils/offers';
 import { PACK_SIZE, PRODUCT_IDS } from '../config/plans';
@@ -98,11 +99,14 @@ export function BillingProvider({ children, refreshUsage, usage }) {
     const tab = window.open("about:blank", "_blank");
     if (tab) tab.opener = null;
     if (!tab) { trackEvent('checkout_failed',analyticsFlow);setError("Разрешите всплывающие окна и попробуйте снова."); return; }
+    showLavaWait(tab);
     inFlight.current = true; setBusy(true); setError("");
     try {
       const result = await lavaRequest("checkout", token, product);
       if (!valid()) { tab.close(); return; }
-      tab.location.href = checkoutUrl(result.url);
+      const url = checkoutUrl(result.url);
+      if (tab.closed) { setMessage(LAVA_TAB_CLOSED); return; }
+      tab.location.href = url;
       trackEvent('checkout_initiated',analyticsFlow);clarityAnalytics.beginCheckout(analyticsFlow);
       setMessage("Оплата открыта в новой вкладке. После оплаты обновите лимиты аккаунта.");
     } catch (err) {
