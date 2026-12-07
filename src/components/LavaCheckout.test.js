@@ -2,6 +2,7 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { UsageProvider } from "../context/UsageContext";
 import UsageSummary from "./UsageSummary";
+import * as clarity from "../analytics/clarity";
 
 let mockAuth;
 jest.mock("../context/AuthContext", () => ({ useAuth: () => mockAuth }));
@@ -21,7 +22,8 @@ beforeEach(() => {
   localStorage.setItem("access_token", "fake-jwt");
   state = { plan: "free", gpt_messages_used: 0, gpt_messages_limit: 10, gpt_limit_type: "lifetime",
     saved_charts_used: 0, saved_charts_limit: 3, lava_checkout_available: true };
-  tab = { opener: {}, close: jest.fn(), location: {} };
+  tab = { opener: {}, close: jest.fn(), location: {}, closed: false,
+    document: document.implementation.createHTMLDocument("") };
   jest.spyOn(window, "open").mockReturnValue(tab);
   jest.spyOn(window, "confirm").mockReturnValue(true);
   HTMLDialogElement.prototype.showModal = function () { this.open = true; };
@@ -180,4 +182,91 @@ test("the empty tab is closed when the payment cannot be started, and the buyer 
   expect(global.fetch.mock.calls.filter(([url]) => url.includes("/payments/lava/checkout"))).toHaveLength(1);
   expect(tab.close).toHaveBeenCalledTimes(1);
   expect(container.querySelector('[role="alert"]').textContent).toBe("Не удалось выполнить запрос. Попробуйте ещё раз.");
+});
+
+// LAVA-SPEED: the payment tab shows a waiting page while the server prepares the Lava invoice (DESIGN §2, §6).
+const checkoutCalls = () => global.fetch.mock.calls.filter(([url]) => url.endsWith("/payments/lava/checkout"));
+const holdCheckout = () => {
+  const held = {};
+  global.fetch.mockImplementation(url => url.endsWith("/account/usage") ? Promise.resolve(ok(state)) :
+    new Promise(done => { held.reply = () => done(ok({ url: "https://pay.example.test/invoice" })); }));
+  return held;
+};
+
+test("Lava: страница ожидания видна до ответа сервера, затем в той же вкладке открывается оплата", async () => {
+  await render(); await click("Перейти на Premium");
+  const held = holdCheckout();
+  await click("Оплатить в RUB");
+
+  const page = tab.document;
+  expect(tab.opener).toBeNull();
+  expect(page.title).toBe("Открываем оплату…");
+  expect(page.documentElement.getAttribute("lang")).toBe("ru");
+  expect(page.querySelector('meta[name="viewport"]')?.getAttribute("content")).toBe("width=device-width, initial-scale=1");
+  const status = page.querySelector('main[role="status"][aria-live="polite"]');
+  expect(status).not.toBeNull();
+  expect(status.querySelector("h1").textContent).toBe("Открываем оплату Lava…");
+  expect([...status.querySelectorAll("p")].map(p => p.textContent)).toEqual([
+    "Готовим страницу оплаты — обычно это несколько секунд. Не закрывайте эту вкладку: оплата откроется здесь.",
+    "Если через минуту ничего не изменилось, закройте вкладку и вернитесь на сайт Lunaria — там будет написано, что делать дальше.",
+  ]);
+  expect(tab.location.href).toBeUndefined();
+
+  await act(async () => held.reply());
+  expect(tab.location.href).toBe("https://pay.example.test/invoice");
+  expect(tab.close).not.toHaveBeenCalled();
+  expect(window.open).toHaveBeenCalledTimes(1);
+});
+
+test("Lava: страница ожидания статична, без внешних ресурсов и данных аккаунта", async () => {
+  await render(); await click("Перейти на Premium"); await click("Оплатить в RUB");
+
+  const page = tab.document;
+  expect(page.querySelector('[role="status"]')).not.toBeNull();
+  expect(page.querySelectorAll("script, link, img, iframe, object, embed, base, form")).toHaveLength(0);
+  expect(page.querySelectorAll("[src], [href], [action]")).toHaveLength(0);
+  const styles = [...page.querySelectorAll("style")].map(e => e.textContent)
+    .concat([...page.querySelectorAll("[style]")].map(e => e.getAttribute("style"))).join(" ");
+  expect(styles).not.toMatch(/url\(|@import/i);
+  const html = page.documentElement.outerHTML;
+  for (const secret of ["fake-jwt", "Bearer", mockAuth.user.email]) expect(html).not.toContain(secret);
+});
+
+test("Lava: если в документ вкладки писать нельзя, оплата всё равно открывается", async () => {
+  Object.defineProperty(tab, "document", { configurable: true,
+    get() { throw new DOMException("Blocked a frame from accessing a cross-origin frame.", "SecurityError"); } });
+  await render(); await click("Перейти на Premium"); await click("Оплатить в RUB");
+
+  expect(tab.location.href).toBe("https://pay.example.test/invoice");
+  expect(tab.close).not.toHaveBeenCalled();
+  expect(container.querySelector('[role="alert"]')).toBeNull();
+  expect(container.textContent).toContain("Оплата открыта в новой вкладке");
+});
+
+test("Lava: окно заблокировано — запроса оплаты нет, сказано разрешить всплывающие окна", async () => {
+  window.open.mockReturnValue(null);
+  await render(); await click("Перейти на Premium"); await click("Оплатить в RUB");
+
+  expect(checkoutCalls()).toHaveLength(0);
+  expect(container.querySelector('[role="alert"]').textContent).toBe("Разрешите всплывающие окна и попробуйте снова.");
+});
+
+test("Lava: вкладку закрыли до ответа — перехода нет, на сайте сказано нажать оплату ещё раз", async () => {
+  const events = jest.spyOn(clarity, "trackEvent");
+  await render(); await click("Перейти на Premium");
+  const held = holdCheckout();
+  await click("Оплатить в RUB");
+  tab.closed = true;
+  await act(async () => held.reply());
+
+  expect(tab.location.href).toBeUndefined();
+  expect(container.textContent).toContain(
+    "Вкладка оплаты закрылась раньше, чем открылась оплата. Чтобы оплатить, нажмите кнопку оплаты ещё раз.");
+  expect(container.textContent).not.toContain("Оплата открыта в новой вкладке");
+  const button = [...container.querySelectorAll("button")].find(b => b.textContent === "Оплатить в RUB");
+  expect(button.disabled).toBe(false);
+  expect(checkoutCalls()).toHaveLength(1);
+  const names = events.mock.calls.map(([name]) => name);
+  expect(names).toContain("lava_selected");
+  expect(names).not.toContain("checkout_initiated");
 });
