@@ -69,7 +69,7 @@ test('completion grants nothing until server confirms Premium', async () => {
   jest.useFakeTimers(); await open();
   await act(async () => mockOptions.onComplete());
   expect(container.textContent).toContain('План: Бесплатно');
-  serverUsage = { ...free, plan: 'premium', payment_provider: 'stripe', gpt_messages_limit: 300, saved_charts_limit: 10 };
+  serverUsage = { ...free, plan: 'premium', payment_provider: 'stripe', gpt_messages_limit: 1000, saved_charts_limit: 10 };
   await act(async () => jest.advanceTimersByTime(3000));
   expect(container.textContent).toContain('План: Premium');
 });

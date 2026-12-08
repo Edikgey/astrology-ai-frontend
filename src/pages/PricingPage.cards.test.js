@@ -90,7 +90,7 @@ test('in the beta the list under «Обычные лимиты Premium…» hold
   expect(lead.textContent).toBe('Обычные лимиты Premium вне бета-теста:');
   const limits = lead.nextElementSibling;
   expect(limits.tagName).toBe('UL');
-  expect(items(limits)).toEqual(['10 сохранённых карт', '300 AI-вопросов за расчётный месяц']);
+  expect(items(limits)).toEqual(['10 сохранённых карт', '1000 AI-вопросов за расчётный месяц']);
   expect(limits.textContent).not.toContain('Продление');
   const renewal = limits.nextElementSibling;
   expect(items(renewal)).toEqual([RENEWAL_LINE]);

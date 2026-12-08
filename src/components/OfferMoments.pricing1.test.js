@@ -17,7 +17,7 @@ const FREE = { plan: 'free', free_beta_enabled: false, saved_charts_used: 3, sav
   gpt_limit_type: 'lifetime', gpt_period_valid: true, current_period_start: null, current_period_end: null,
   stripe_checkout_available: true, lava_checkout_available: true, plan_interval: null,
   gpt_messages_reset_at: null, pack_questions_remaining: 0, pack_pending: false, ...FLAGS };
-const PREMIUM = { ...FREE, plan: 'premium', saved_charts_limit: 10, gpt_messages_limit: 300, gpt_messages_used: 300,
+const PREMIUM = { ...FREE, plan: 'premium', saved_charts_limit: 10, gpt_messages_limit: 1000, gpt_messages_used: 1000,
   gpt_messages_available: 0, gpt_limit_type: 'billing_period', plan_interval: 'month',
   current_period_start: '2026-11-12T00:00:00', current_period_end: '2026-12-12T00:00:00',
   gpt_messages_reset_at: '2026-12-12T00:00:00', payment_provider: 'stripe', subscription_status: 'active',
@@ -94,9 +94,9 @@ describe('FE-2: the limit window by moment (outside the beta)', () => {
   test('Premium account, GPT_LIMIT_REACHED: the monthly reset date and a pack, no Premium plans', async () => {
     serverUsage = { ...PREMIUM };
     await render();
-    await act(async () => limit(limitError('GPT_LIMIT_REACHED', 'premium', 300, 300)));
+    await act(async () => limit(limitError('GPT_LIMIT_REACHED', 'premium', 1000, 1000)));
     const dialog = modal();
-    expect(flat(dialog)).toContain('Вопросы Premium на этот месяц закончились. Новые 300 — 12.12.2026 (UTC). Чтобы не ждать, купите пакет +50 вопросов.');
+    expect(flat(dialog)).toContain('Вопросы Premium на этот месяц закончились. Новые 1000 — 12.12.2026 (UTC). Чтобы не ждать, купите пакет +50 вопросов.');
     expect(optionButton(dialog, '+50 вопросов', STRIPE)).toBeDefined();
     expect(optionButton(dialog, 'Premium на год', STRIPE)).toBeUndefined();
     expect(optionButton(dialog, 'Premium на месяц', STRIPE)).toBeUndefined();
@@ -192,7 +192,7 @@ describe('FE-3: the chat — last free question, empty balance, balance with a p
   });
 
   test('guard: Premium with one question left sees no free-question line or card', async () => {
-    serverUsage = { ...PREMIUM, gpt_messages_used: 299, gpt_messages_available: 1 };
+    serverUsage = { ...PREMIUM, gpt_messages_used: 999, gpt_messages_available: 1 };
     await render(<AskGptForm chartId={7} />);
     expect(container.textContent).not.toContain('Остался 1 бесплатный вопрос');
     expect(container.textContent).not.toContain('Бесплатные вопросы закончились');

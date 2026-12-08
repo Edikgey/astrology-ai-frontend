@@ -9,7 +9,7 @@ export const FREE = { plan: 'free', free_beta_enabled: false, saved_charts_used:
   gpt_messages_used: 2, gpt_messages_limit: 10, gpt_messages_reserved: 0, gpt_messages_available: 8,
   gpt_limit_type: 'lifetime', gpt_period_valid: true, stripe_checkout_available: true, lava_checkout_available: true,
   plan_interval: null, gpt_messages_reset_at: null, pack_questions_remaining: 0, pack_pending: false, ...FLAGS };
-export const PREMIUM = { ...FREE, plan: 'premium', saved_charts_limit: 10, gpt_messages_limit: 300, gpt_messages_used: 10,
+export const PREMIUM = { ...FREE, plan: 'premium', saved_charts_limit: 10, gpt_messages_limit: 1000, gpt_messages_used: 10,
   gpt_messages_available: 290, gpt_limit_type: 'billing_period', plan_interval: 'month',
   current_period_start: '2026-11-12T00:00:00', current_period_end: '2026-12-12T00:00:00',
   gpt_messages_reset_at: '2026-12-12T00:00:00', payment_provider: 'stripe', subscription_status: 'active',

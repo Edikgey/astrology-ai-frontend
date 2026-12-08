@@ -71,7 +71,7 @@ describe('FS-3: embedded checkout in the beta', () => {
 
   test('the year names the yearly price, the usual limits outside the beta and its own beta note', async () => {
     const text = await checkoutText('Premium на год');
-    expect(text).toContain('$69.99 USD / год · обычные лимиты вне бета-теста: 10 сохранённых карт · 300 AI-вопросов каждый месяц');
+    expect(text).toContain('$69.99 USD / год · обычные лимиты вне бета-теста: 10 сохранённых карт · 1000 AI-вопросов каждый месяц');
     expect(count(text, YEAR_NOTE)).toBe(1);
     expect(text).toContain('Продление раз в год');
     expect(text).not.toContain(MONTH_NOTE);
@@ -104,6 +104,6 @@ describe('FS-3: embedded checkout outside the beta', () => {
 
   test('the year outside the beta keeps its plain line', async () => {
     const text = await checkoutText('Premium на год');
-    expect(text).toContain('$69.99 USD / год · 10 сохранённых карт · 300 AI-вопросов каждый месяц');
+    expect(text).toContain('$69.99 USD / год · 10 сохранённых карт · 1000 AI-вопросов каждый месяц');
   });
 });

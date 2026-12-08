@@ -63,7 +63,7 @@ describe.each([['guest', false], ['signed-in free account', true]])('FE-1 pricin
     expect(text).toContain('4 790 ₽');
     expect(text).toContain('$5.83');
     expect(text).toMatch(/выгоднее на \d+ ?%/);
-    expect(text).toContain('Те же 300 вопросов каждый месяц');
+    expect(text).toContain('Те же 1000 вопросов каждый месяц');
     expect(text).toContain('Продление раз в год, отмена в любой момент');
   });
 

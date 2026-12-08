@@ -23,7 +23,7 @@ test('Terms identify the individual supplier, unregistered product and actual pl
   const text = container.textContent;
   expect(container.querySelector('#supplier').textContent).toContain(SUPPLIER_NAME);
   for (const value of ['Онтарио, Канада', 'не отдельное юридическое лицо', 'не зарегистрированное фирменное наименование',
-    '3 сохранённых', '10 успешных AI-запросов за всё время', '10 сохранённых', '300 успешных AI-запросов', '$9.99 USD', '799 ₽',
+    '3 сохранённых', '10 успешных AI-запросов за всё время', '10 сохранённых', '1000 успешных AI-запросов', '$9.99 USD', '799 ₽',
     'не является продавцом (merchant of record)', 'не означает одобрения']) expect(text).toContain(value);
 });
 
