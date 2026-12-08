@@ -30,7 +30,7 @@ export default function StripeCheckout({ stripe, clientSecret, onComplete, onClo
       <p>Продление раз в год, отмена в любой момент. Отменить продление можно в разделе «Мои карты».</p>
     </> : <>
       <h2 id="stripe-checkout-title">Lunaria Premium</h2>
-      <p>{PRICES.premium_month.usd} USD / месяц · {freeBetaEnabled && "обычные лимиты вне бета-теста: "}10 сохранённых карт · 300 AI-вопросов за расчётный период</p>
+      <p>{PRICES.premium_month.usd} USD / месяц · {freeBetaEnabled && "обычные лимиты вне бета-теста: "}10 сохранённых карт · 1000 AI-вопросов за расчётный период</p>
       <BetaPurchaseNote enabled={freeBetaEnabled} />
       <p>Автоматическое продление каждый месяц. Отменить продление можно в разделе «Мои карты».</p>
     </>}

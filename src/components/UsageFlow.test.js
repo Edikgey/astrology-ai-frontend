@@ -20,7 +20,7 @@ const FREE = { plan: "free", saved_charts_used: 3, saved_charts_limit: 3,
   gpt_messages_used: 3, gpt_messages_limit: 10, gpt_messages_reserved: 0,
   gpt_messages_available: 7, gpt_limit_type: "lifetime", gpt_period_valid: true,
   current_period_start: null, current_period_end: null };
-const PREMIUM = { ...FREE, plan: "premium", saved_charts_limit: 10, gpt_messages_limit: 300,
+const PREMIUM = { ...FREE, plan: "premium", saved_charts_limit: 10, gpt_messages_limit: 1000,
   gpt_limit_type: "billing_period", current_period_start: "2026-09-12T00:00:00",
   current_period_end: "2026-10-12T00:00:00" };
 const ok = data => ({ ok: true, status: 200, json: async () => data });
@@ -78,7 +78,7 @@ test("Free upgrade preserves comparison modal and disables checkout when env is 
   const modal = container.querySelector("dialog[open]");
   expect(modal.querySelector("h3").textContent).toBe("Бесплатно"); expect(modal.textContent).not.toContain("Free");
   expect(modal.textContent).toContain("3 карты"); expect(modal.textContent).toContain("10 AI-вопросов за всё время");
-  expect(modal.textContent).toContain("10 карт"); expect(modal.textContent).toContain("300 AI-вопросов в месяц");
+  expect(modal.textContent).toContain("10 карт"); expect(modal.textContent).toContain("1000 AI-вопросов в месяц");
   const upgrade = [...modal.querySelectorAll("button")].find(el => el.textContent === "Оплатить через Stripe");
   expect(upgrade.disabled).toBe(true); await click(upgrade);
   expect(modal.textContent).toContain("Оплата картой любой страны пока не настроена."); expect(global.fetch).toHaveBeenCalledTimes(1);
@@ -86,9 +86,9 @@ test("Free upgrade preserves comparison modal and disables checkout when env is 
 });
 
 test("Premium shows real billing period and pending reservations without any upgrade CTA", async () => {
-  serverUsage = { ...PREMIUM, gpt_messages_used: 299, gpt_messages_reserved: 1 };
+  serverUsage = { ...PREMIUM, gpt_messages_used: 999, gpt_messages_reserved: 1 };
   await render();
-  expect(container.textContent).toContain("План: Premium"); expect(container.textContent).toContain("299 / 300");
+  expect(container.textContent).toContain("План: Premium"); expect(container.textContent).toContain("999 / 1000");
   expect(container.textContent).toContain("за расчётный период"); expect(container.textContent).toContain("12.10.2026");
   expect(container.textContent).toContain("Запросов в обработке: 1"); expect(button("Перейти на Premium")).toBeUndefined();
 });
@@ -109,7 +109,7 @@ test("a late response from another JWT cannot expose usage or resurrect its moda
   mockAuth = { user: { id: 2 }, token: "new-jwt", loading: false }; localStorage.setItem("access_token", "new-jwt");
   serverUsage = { ...PREMIUM, gpt_messages_used: 22 };
   await render(); await act(async () => finish(ok({ ...FREE, gpt_messages_used: 999 })));
-  expect(container.textContent).toContain("22 / 300"); expect(container.textContent).not.toContain("999");
+  expect(container.textContent).toContain("22 / 1000"); expect(container.textContent).not.toContain("999");
   expect(container.querySelector("dialog")).toBeNull();
 });
 
@@ -155,8 +155,8 @@ test.each(["GPT_LIMIT_REACHED", "gpt_limit_reached"])("%s retains pending questi
 
 test.each(["GPT_LIMIT_REACHED", "GPT_PERIOD_INVALID"])("Premium %s never presents a Free paywall even if the cached plan was Free", async code => {
   await render(<AskGptForm chartId={7} initialQuestion="Question" />);
-  serverUsage = { ...PREMIUM, gpt_messages_used: 300, gpt_period_valid: code !== "GPT_PERIOD_INVALID" };
-  global.fetch.mockResolvedValueOnce(fail(409, { code, plan: "premium", used: 300, limit: 300 }));
+  serverUsage = { ...PREMIUM, gpt_messages_used: 1000, gpt_period_valid: code !== "GPT_PERIOD_INVALID" };
+  global.fetch.mockResolvedValueOnce(fail(409, { code, plan: "premium", used: 1000, limit: 1000 }));
   await click(button("Спросить"));
   const modal = container.querySelector("dialog[open]");
   expect(modal.textContent).toContain("Premium"); expect(modal.textContent).not.toContain("Free");
@@ -191,7 +191,7 @@ test("My Charts uses account limit 10 over an older list limit, then refreshes o
   serverUsage = { ...PREMIUM, saved_charts_used: 2 };
   global.fetch.mockResolvedValueOnce({ ok: true, status: 204 });
   await click(button("Удалить карту"));
-  expect(container.textContent).toContain("2 из 10"); expect(container.textContent).toContain("Осталось 7 из 300");
+  expect(container.textContent).toContain("2 из 10"); expect(container.textContent).toContain("Осталось 7 из 1000");
   expect(calls("/natal-chart/7")[0][1].method).toBe("DELETE");
 });
 

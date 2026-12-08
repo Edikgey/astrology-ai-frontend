@@ -278,7 +278,7 @@ describe('9. FE-PAY-POLISH: the start of a payment fails in the window of a prod
 
   test('the year window says what the buyer gets, without comparing with another plan', async () => {
     const dialog = await openProduct('premium_year');
-    expect(flat(dialog)).toContain('300 AI-вопросов в месяц и до 10 сохранённых карт. Продление раз в год, отмена в любой момент.');
+    expect(flat(dialog)).toContain('1000 AI-вопросов в месяц и до 10 сохранённых карт. Продление раз в год, отмена в любой момент.');
     expect(flat(dialog)).not.toContain('Те же');
   });
 });

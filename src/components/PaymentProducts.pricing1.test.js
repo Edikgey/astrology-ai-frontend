@@ -25,7 +25,7 @@ const FREE = { plan: 'free', free_beta_enabled: false, saved_charts_used: 1, sav
   gpt_messages_used: 2, gpt_messages_limit: 10, gpt_messages_reserved: 0, gpt_messages_available: 8,
   gpt_limit_type: 'lifetime', gpt_period_valid: true, stripe_checkout_available: true, lava_checkout_available: true,
   plan_interval: null, gpt_messages_reset_at: null, pack_questions_remaining: 0, pack_pending: false, ...FLAGS };
-const PREMIUM = { ...FREE, plan: 'premium', saved_charts_limit: 10, gpt_messages_limit: 300, gpt_messages_used: 300,
+const PREMIUM = { ...FREE, plan: 'premium', saved_charts_limit: 10, gpt_messages_limit: 1000, gpt_messages_used: 1000,
   gpt_messages_available: 0, gpt_limit_type: 'billing_period', plan_interval: 'month',
   current_period_start: '2026-11-12T00:00:00', current_period_end: '2026-12-12T00:00:00',
   gpt_messages_reset_at: '2026-12-12T00:00:00', payment_provider: 'stripe', subscription_status: 'active',
@@ -92,7 +92,7 @@ const YEAR = 'Premium на год', PACK = '+50 вопросов', MONTH = 'Prem
 const openOffers = async () => { await render(); await clickText('Перейти на Premium'); };
 const openPremiumPackOffer = async () => {
   serverUsage = { ...PREMIUM }; await render();
-  await act(async () => limit({ code: 'gpt_limit_reached', detail: { code: 'GPT_LIMIT_REACHED', plan: 'premium', used: 300, limit: 300 } }));
+  await act(async () => limit({ code: 'gpt_limit_reached', detail: { code: 'GPT_LIMIT_REACHED', plan: 'premium', used: 1000, limit: 1000 } }));
 };
 const posts = path => global.fetch.mock.calls.filter(([url, options]) => url.endsWith(path) && options?.method === 'POST');
 const productOf = call => call[1].body ? JSON.parse(call[1].body).product : 'premium_month';

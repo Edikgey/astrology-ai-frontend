@@ -27,7 +27,7 @@ const FREE = { plan: 'free', free_beta_enabled: false, saved_charts_used: 1, sav
   stripe_pack_checkout_available: true, lava_pack_checkout_available: true };
 // The same account once Stripe has confirmed a monthly Premium.
 const PREMIUM = { ...FREE, plan: 'premium', payment_provider: 'stripe', subscription_status: 'active', plan_interval: 'month',
-  saved_charts_limit: 10, gpt_messages_limit: 300, gpt_limit_type: 'billing_period', gpt_messages_available: 298,
+  saved_charts_limit: 10, gpt_messages_limit: 1000, gpt_limit_type: 'billing_period', gpt_messages_available: 998,
   current_period_start: '2026-11-14T00:00:00', current_period_end: '2026-12-14T00:00:00' };
 const SESSION = { session_id: 'cs_live_fixture', client_secret: 'cs_live_fixture_secret_fixture' };
 const ok = data => ({ ok: true, status: 200, json: async () => data });

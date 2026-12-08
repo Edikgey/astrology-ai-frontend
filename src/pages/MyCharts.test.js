@@ -32,7 +32,7 @@ const FREE = { plan: "free", saved_charts_used: 2, saved_charts_limit: 3,
   gpt_messages_used: 4, gpt_messages_limit: 10, gpt_messages_available: 6,
   gpt_limit_type: "lifetime", gpt_period_valid: true };
 const PREMIUM = { ...FREE, plan: "premium", saved_charts_used: 3, saved_charts_limit: 10,
-  gpt_messages_used: 47, gpt_messages_limit: 300, gpt_messages_available: 253,
+  gpt_messages_used: 47, gpt_messages_limit: 1000, gpt_messages_available: 953,
   gpt_limit_type: "billing_period", can_manage_subscription: true, payment_provider: "stripe", subscription_status: "active" };
 const chart = { chart_id: 7, year: 2000, month: 1, day: 2, hour: 12.5, city: "Test city" };
 const secondChart = { chart_id: 8, year: 1994, month: 11, day: 21, hour: 8.25, city: "A very long city name for layout verification" };
@@ -190,7 +190,7 @@ test("Free plan status uses canonical available usage and shows upgrade", async 
 test("Premium status uses billing-period data and existing management flow", async () => {
   mockUsage = { ...mockUsage, usage: PREMIUM };
   await render(<MyCharts />);
-  expect(container.textContent).toContain("Осталось 253 из 300 AI-вопросов в текущем периоде");
+  expect(container.textContent).toContain("Осталось 953 из 1000 AI-вопросов в текущем периоде");
   expect(button("Перейти на Premium")).toBeUndefined();
   await click(button("Управление подпиской"));
   expect(mockManageSubscription).toHaveBeenCalledTimes(1);
