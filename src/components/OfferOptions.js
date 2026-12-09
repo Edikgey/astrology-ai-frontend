@@ -6,14 +6,17 @@ import { useBilling } from "../context/BillingContext";
 import BetaPurchaseNote from "./BetaPurchaseNote";
 import "./Usage.css";
 
-const price = (product, currency) => {
+const UNITS = { premium_month: "в месяц", premium_year: "в год", question_pack: "один раз, без подписки" };
+// The hierarchy of the pricing page: the sum large, its unit and the year saving small; one markup for either currency.
+function Price({ product, currency, className }) {
   const value = PRICES[product];
-  if (product === "premium_month") return `${value[currency]} в месяц`;
-  if (product === "question_pack") return `${value[currency]} один раз, без подписки`;
   const perMonth = currency === "usd" ? value.usdPerMonth : value.rubPerMonth;
   const saving = currency === "usd" ? value.usdSaving : value.rubSaving;
-  return `${value[currency]} в год — это ${yearSaving(perMonth, saving)}`;
-};
+  return <p className={className}>
+    <span className="price-amount">{value[currency]}</span> <span className="price-unit">{UNITS[product]}</span>
+    {perMonth && <>{" "}<span className="price-sub">{yearSaving(perMonth, saving)}</span></>}
+  </p>;
+}
 const premiumBlurb = product => `${PREMIUM_GPT_LIMIT} AI-вопросов в месяц и до ${PREMIUM_CHART_LIMIT} сохранённых карт. ${RENEWAL[product]}.`;
 const BLURB = { premium_month: premiumBlurb("premium_month"), premium_year: premiumBlurb("premium_year"), question_pack: PACK_SPENDING };
 
@@ -21,10 +24,14 @@ const BLURB = { premium_month: premiumBlurb("premium_month"), premium_year: prem
 // in the beta the product's own beta note follows.
 export function OfferDetails({ product, stripe = true, lava = true, beta = false }) {
   return <>
-    {stripe && <p className="offer-price">{price(product, "usd")}</p>}
-    {lava && <p className="offer-price">{price(product, "rub")}</p>}
-    <p className="offer-blurb">{BLURB[product]}</p>
-    <BetaPurchaseNote enabled={beta} product={product} />
+    {(stripe || lava) && <div className="offer-prices">
+      {stripe && <Price product={product} currency="usd" className="offer-price" />}
+      {lava && <Price product={product} currency="rub" className="offer-price" />}
+    </div>}
+    <div className="offer-about">
+      <p className="offer-blurb">{BLURB[product]}</p>
+      <BetaPurchaseNote enabled={beta} product={product} />
+    </div>
   </>;
 }
 
@@ -58,7 +65,7 @@ export function PaymentMethods({ usage, product }) {
     <div className="pay-methods">
       {shown.map(({ provider, name, currency, cards }) => <section key={provider} className="pay-method" aria-label={name}>
         <h3 className="pay-method-name">{name}</h3>
-        <p className="pay-method-price">{price(product, currency)}</p>
+        <Price product={product} currency={currency} className="pay-method-price" />
         <p className="pay-method-cards">{cards}</p>
         {provider === "stripe" && !billing.stripeConfigured && <p role="status" className="pay-method-notice">{STRIPE_UNCONFIGURED_TEXT}</p>}
         <button type="button" className="usage-button" disabled={blocked(provider)}

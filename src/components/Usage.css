@@ -2,17 +2,16 @@
 .usage-summary > strong { display: inline-block; font-size: var(--ln-text-12); margin-bottom: var(--ln-space-8); color: var(--ln-color-primary); }
 .usage-summary p { margin: var(--ln-space-8) 0; color: var(--ln-color-text-muted); }
 .usage-summary .usage-button { min-height: 38px; padding: var(--ln-space-8) 14px; font-size: var(--ln-text-11); margin-top: var(--ln-space-8); }
-.usage-modal h2 { margin-top: 0; }
+.usage-modal h2 { margin-top: 0; font-family: var(--ln-font-display); font-weight: 400; line-height: 1.25; }
 .usage-modal > p { font-size: var(--ln-text-13); color: var(--ln-color-text-muted); }
 .usage-plan-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: var(--ln-space-24) 0; }
-.usage-plan-grid section { padding: 18px; border: 1px solid var(--ln-color-border); border-radius: var(--ln-radius-control); background: var(--ln-color-bg); }
-.usage-plan-grid section:last-child { background: var(--ln-color-surface-tinted); border-color: var(--ln-color-border-control); }
+.usage-plan-grid section { padding: 18px; }
 .usage-plan-grid h3 { font-size: var(--ln-text-19); margin-bottom: 14px; }
 .usage-plan-grid p { font-size: var(--ln-text-12); margin: var(--ln-space-8) 0; }
 .usage-modal > .usage-button { display: flex; width: 100%; }
 .usage-close { margin-top: 10px; }
 .payment-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: var(--ln-space-24) 0; }
-.payment-option { display: grid; grid-template-rows: 1fr auto auto; align-content: start; min-width: 0; padding: 18px; border: 1px solid var(--ln-color-border-control); border-radius: var(--ln-radius-control); background: var(--ln-color-surface-tinted); }
+.payment-option { display: grid; grid-template-rows: 1fr auto auto; align-content: start; min-width: 0; padding: 18px; }
 @supports (grid-template-rows: subgrid) { .payment-option { grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; } }
 .payment-option:only-child { grid-column: 1 / -1; }
 .payment-option h3 { color: var(--ln-color-primary); margin: 0 0 var(--ln-space-8); font-size: var(--ln-text-19); }
@@ -31,29 +30,55 @@
 
 .stripe-checkout-modal { width: min(760px, calc(100vw - 32px)); max-height: 92vh; overflow-y: auto; }
 
-.usage-modal:not(.stripe-checkout-modal) { width: min(720px, calc(100% - 24px)); padding: 24px; }
+.usage-modal:not(.stripe-checkout-modal) { width: min(720px, calc(100% - 24px)); padding: 32px; }
 .usage-modal:not(.stripe-checkout-modal) .usage-plan-grid,
 .usage-modal:not(.stripe-checkout-modal) .payment-options { margin: 16px 0; }
-@media (max-width: 560px) { .usage-modal:not(.stripe-checkout-modal) { padding: 20px; } }
+@media (max-width: 560px) { .usage-modal:not(.stripe-checkout-modal) { padding: 22px 18px 14px; } .usage-modal:not(.stripe-checkout-modal) h2 { font-size: var(--ln-text-24); } }
+/* Closing is the quiet way out, not a third button of the same weight as paying. */
+.usage-modal .usage-close { min-height: 44px; margin-top: var(--ln-space-4); border-color: var(--ln-color-transparent); background: var(--ln-color-transparent); color: var(--ln-color-text-muted); font-weight: 600; }
+.usage-modal .usage-close:hover { background: var(--ln-color-bg-subtle); color: var(--ln-color-primary); }
 
-/* Offers: one container per option, with its own payment buttons. */
+/* One card surface for everything that can be paid for, the one of the pricing page (.pricing-card). */
+.offer-option, .pay-method, .payment-option, .usage-plan-grid section, .usage-plan-grid section:last-child { border: 1px solid var(--ln-color-border); border-radius: var(--ln-radius-md); background: var(--ln-color-surface); box-shadow: var(--ln-shadow-small); }
+
+/* The sum is the main thing: large display figures, the unit and the saving small. */
+.offer-price, .pay-method-price { overflow-wrap: anywhere; }
+.price-amount { font-family: var(--ln-font-display); font-weight: 500; color: var(--ln-color-text); white-space: nowrap; }
+.price-unit { display: inline-block; font-size: var(--ln-text-12); color: var(--ln-color-text-muted); }
+.price-sub { display: block; text-wrap: balance; font-size: var(--ln-text-12); color: var(--ln-color-text-muted); }
+
+/* Offers: one container per option, with its own payment buttons. Rows are shared, so cards side by side line up. */
 .offer-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: var(--ln-space-24) 0; }
-.offer-option { display: flex; flex-direction: column; min-width: 0; padding: 18px; border: 1px solid var(--ln-color-border-control); border-radius: var(--ln-radius-control); background: var(--ln-color-surface-tinted); }
-.offer-option h3 { color: var(--ln-color-primary); margin: 0 0 var(--ln-space-8); font-size: var(--ln-text-19); }
-.offer-option p { margin: var(--ln-space-4) 0; font-size: var(--ln-text-13); }
-.offer-option p.offer-price { font-weight: 700; color: var(--ln-color-text); overflow-wrap: anywhere; }
-.offer-option p.offer-blurb { color: var(--ln-color-text-muted); font-size: var(--ln-text-12); margin: var(--ln-space-8) 0 var(--ln-space-16); }
-.offer-buttons { display: grid; gap: var(--ln-space-8); margin-top: auto; }
-.offer-buttons .usage-button { width: 100%; min-height: 44px; margin: 0; padding: var(--ln-space-8); font-size: var(--ln-text-13); }
-.usage-modal:not(.stripe-checkout-modal) .offer-options { margin: 16px 0; }
+.offer-option { display: grid; grid-template-rows: auto auto 1fr auto; min-width: 0; padding: 18px; }
+@supports (grid-template-rows: subgrid) { .offer-option { grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; } }
+.offer-option h3 { margin: 0 0 var(--ln-space-8); font-size: var(--ln-text-16); color: var(--ln-color-text); }
+.offer-option p { margin: 0; font-size: var(--ln-text-13); }
+.offer-prices { padding-bottom: var(--ln-space-8); border-bottom: 1px solid var(--ln-color-border); }
+.offer-option p.offer-price { margin-bottom: var(--ln-space-4); line-height: 1.35; }
+.offer-price .price-amount { font-size: var(--ln-text-24); }
+.offer-about { padding: var(--ln-space-8) 0 var(--ln-space-12); }
+.offer-option p.offer-blurb { font-size: var(--ln-text-12); color: var(--ln-color-text-muted); }
+.offer-buttons { display: grid; gap: var(--ln-space-8); align-self: end; }
+/* Both ways to pay look the same (decision 50). */
+.offer-buttons .usage-button { width: 100%; min-height: 44px; margin: 0; padding: var(--ln-space-8); font-size: var(--ln-text-13); border-color: var(--ln-color-primary); background: var(--ln-color-surface); color: var(--ln-color-primary); }
+.offer-buttons .usage-button:hover:not(:disabled) { border-color: var(--ln-color-transparent); background: var(--ln-gradient-primary); color: var(--ln-color-text-inverse); }
+.usage-modal:not(.stripe-checkout-modal) .offer-options { margin: 20px 0 12px; }
+/* In the window of one product the blurb opens the window, above the two ways to pay. */
+.usage-modal > .offer-about { padding: 0; }
+.usage-modal > .offer-about > p { margin: 0 0 var(--ln-space-8); font-size: var(--ln-text-14); line-height: 1.6; color: var(--ln-color-text-muted); }
+
+/* The panel in the chat. */
+.askgpt-container .chat-offer-card { border-color: var(--ln-color-border); background: var(--ln-color-bg); }
+@media (min-width: 701px) { .askgpt-container.is-chat-active .chat-offer-card { max-height: 52dvh; } }
 
 /* One product, two ways to pay (decision 50): blocks of one kind, prices of one size, neither highlighted; a column on a phone. */
-.pay-methods { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 16px 0; }
-.pay-method { display: flex; flex-direction: column; min-width: 0; padding: 18px; border: 1px solid var(--ln-color-border-control); border-radius: var(--ln-radius-control); background: var(--ln-color-surface-tinted); }
+.pay-methods { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 20px 0 16px; }
+.pay-method { display: flex; flex-direction: column; min-width: 0; padding: 22px; }
 .pay-method:only-child { grid-column: 1 / -1; }
-.pay-method h3.pay-method-name { margin: 0 0 var(--ln-space-8); font-size: var(--ln-text-19); color: var(--ln-color-primary); }
-.pay-method p.pay-method-price { margin: 0; font-size: var(--ln-text-16); font-weight: 700; line-height: 1.4; color: var(--ln-color-text); overflow-wrap: anywhere; }
-.pay-method p.pay-method-cards { margin: var(--ln-space-8) 0 var(--ln-space-16); font-size: var(--ln-text-12); color: var(--ln-color-text-muted); }
-.pay-method .usage-button { width: 100%; min-height: 48px; margin: auto 0 0; padding: var(--ln-space-8); font-size: var(--ln-text-13); }
+.pay-method h3.pay-method-name { margin: 0 0 var(--ln-space-12); font-size: var(--ln-text-14); font-weight: 600; color: var(--ln-color-primary); }
+.pay-method p.pay-method-price { margin: 0; padding-bottom: var(--ln-space-12); border-bottom: 1px solid var(--ln-color-border); line-height: 1.4; }
+.pay-method-price .price-amount { font-size: var(--ln-text-32); line-height: 1.25; }
+.pay-method p.pay-method-cards { margin: var(--ln-space-12) 0 var(--ln-space-16); font-size: var(--ln-text-12); line-height: 1.6; color: var(--ln-color-text-muted); }
+.pay-method .usage-button { width: 100%; min-height: 48px; margin: auto 0 0; padding: var(--ln-space-8); font-size: var(--ln-text-14); }
 .pay-method p.pay-method-notice { margin: 0 0 var(--ln-space-16); font-size: var(--ln-text-13); color: var(--ln-color-text-muted); }
-@media (max-width: 560px) { .pay-methods { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .pay-methods { grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 14px 0 12px; } .pay-method { padding: 18px; } }
