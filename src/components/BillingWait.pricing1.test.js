@@ -116,17 +116,17 @@ describe('a Premium checkout started in this tab is confirmed by Premium, whatev
 });
 
 describe('a pack checkout started in this tab is confirmed by the balance growth, not by pack_pending or by the plan', () => {
-  test('balance grew from 20 to 70 while an old pack still shows pending → «Пакет добавлен: +50 вопросов.»', async () => {
-    await startStripe('+50 вопросов');
+  test('balance grew from 20 to 70 while an old pack still shows pending → «Пакет добавлен: +300 вопросов.»', async () => {
+    await startStripe('+300 вопросов');
     await tick();
     expect(container.textContent).not.toContain('Пакет добавлен');
     serverUsage = { ...FREE, pack_pending: true, pack_questions_remaining: 70 };
     await tick();
-    expect(container.textContent).toContain('Пакет добавлен: +50 вопросов.');
+    expect(container.textContent).toContain('Пакет добавлен: +300 вопросов.');
   });
 
   test('an unchanged balance is never success, with the pending flag on or off', async () => {
-    await startStripe('+50 вопросов');
+    await startStripe('+300 вопросов');
     await tick();
     serverUsage = { ...FREE, pack_pending: false, pack_questions_remaining: 20 };
     await tick(2);
@@ -134,19 +134,19 @@ describe('a pack checkout started in this tab is confirmed by the balance growth
   });
 
   test('Premium appearing meanwhile does not confirm a pack: no «Premium активирован», no «Пакет добавлен» until the balance grows', async () => {
-    await startStripe('+50 вопросов');
+    await startStripe('+300 вопросов');
     serverUsage = { ...PREMIUM, pack_pending: false, pack_questions_remaining: 20 };
     await tick(2);
     expect(container.textContent).not.toMatch(MONEY_MOVED);
     serverUsage = { ...PREMIUM, pack_pending: false, pack_questions_remaining: 70 };
     await tick();
-    expect(container.textContent).toContain('Пакет добавлен: +50 вопросов.');
+    expect(container.textContent).toContain('Пакет добавлен: +300 вопросов.');
     expect(container.textContent).not.toMatch(/Premium активирован|Premium подтверждён/);
   });
 });
 
 describe('the wait is finite and the product is remembered in memory only', () => {
-  test.each([['Premium на месяц'], ['+50 вопросов']])('%s: nothing confirms for 60 s → the "still processing" text and the polling stops', async title => {
+  test.each([['Premium на месяц'], ['+300 вопросов']])('%s: nothing confirms for 60 s → the "still processing" text and the polling stops', async title => {
     await startStripe(title);
     await tick(21);
     expect(container.textContent).toContain('Подтверждение оплаты ещё обрабатывается');
@@ -158,7 +158,7 @@ describe('the wait is finite and the product is remembered in memory only', () =
 
   test('starting a checkout writes no product marker to localStorage; a reload forgets it', async () => {
     const before = JSON.stringify(Object.entries(localStorage).sort());
-    await startStripe('+50 вопросов');
+    await startStripe('+300 вопросов');
     expect(JSON.stringify(Object.entries(localStorage).sort())).toBe(before);
     await act(async () => root.unmount()); root = createRoot(container);
     serverUsage = { ...FREE, pack_pending: false, pack_questions_remaining: 70 };

@@ -79,8 +79,8 @@ describe('FS-3: embedded checkout in the beta', () => {
   });
 
   test('the pack names the pack, the one-time price and its own beta note: the questions are not spent until the beta ends', async () => {
-    const text = await checkoutText('+50 вопросов');
-    expect(text).toContain('+50 вопросов');
+    const text = await checkoutText('+300 вопросов');
+    expect(text).toContain('+300 вопросов');
     expect(text).toContain('$4.99');
     expect(text).toContain('один раз');
     expect(count(text, PACK_NOTE)).toBe(1);
@@ -96,7 +96,7 @@ describe('FS-3: embedded checkout in the beta', () => {
 });
 
 describe('FS-3: embedded checkout outside the beta', () => {
-  test.each([['Premium на год'], ['+50 вопросов'], ['Premium на месяц']])('%s has no beta wording at all', async title => {
+  test.each([['Premium на год'], ['+300 вопросов'], ['Premium на месяц']])('%s has no beta wording at all', async title => {
     const text = await checkoutText(title);
     expect(text).not.toContain('Во время бета-теста');
     expect(text).not.toContain('вне бета-теста');

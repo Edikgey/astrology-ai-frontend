@@ -88,7 +88,7 @@ const need = (scope, title, provider) => {
   return found;
 };
 const LAVA = /RUB|₽|рубл|Lava/i;
-const YEAR = 'Premium на год', PACK = '+50 вопросов', MONTH = 'Premium на месяц';
+const YEAR = 'Premium на год', PACK = '+300 вопросов', MONTH = 'Premium на месяц';
 const openOffers = async () => { await render(); await clickText('Перейти на Premium'); };
 const openPremiumPackOffer = async () => {
   serverUsage = { ...PREMIUM }; await render();
@@ -126,7 +126,7 @@ describe('FE-4: Stripe by product', () => {
     await openOffers();
     await click(need(container.querySelector('dialog[open]'), PACK, STRIPE));
     const text = flat(stripeDialog());
-    expect(text).toContain('+50 вопросов');
+    expect(text).toContain('+300 вопросов');
     expect(text).toContain('$4.99');
     expect(text).toContain('один раз');
     expect(text).not.toContain('$9.99');
@@ -222,7 +222,7 @@ describe('FE-4: what the modal offers follows the server flags and the beta', ()
     const dialog = container.querySelector('dialog[open]');
     expect(dialog.querySelector('#usage-modal-title').textContent).toBe('Больше возможностей с Premium');
     expect([...dialog.querySelectorAll('.offer-option')].map(el => el.getAttribute('aria-label')))
-      .toEqual(['Premium на месяц', 'Premium на год', '+50 вопросов']);
+      .toEqual(['Premium на месяц', 'Premium на год', '+300 вопросов']);
     expect(dialog.querySelectorAll('.payment-option')).toHaveLength(0);
     const text = flat(dialog);
     expect(count(text, MONTH_NOTE)).toBe(1);
@@ -305,7 +305,7 @@ describe('FE-5: «Пакет добавлен» only from the server', () => {
     expect(container.textContent).not.toContain('Пакет добавлен');
     serverUsage = { ...FREE, pack_questions_remaining: 70, pack_pending: false };
     await act(async () => jest.advanceTimersByTime(3000));
-    expect(container.textContent).toContain('Пакет добавлен: +50 вопросов.');
+    expect(container.textContent).toContain('Пакет добавлен: +300 вопросов.');
   });
 
   test('a Premium buyer is not told «Premium активирован» for a pack: the poll waits for the pack, not for the plan', async () => {
@@ -319,9 +319,9 @@ describe('FE-5: «Пакет добавлен» only from the server', () => {
     await act(async () => jest.advanceTimersByTime(3000));
     expect(container.textContent).not.toMatch(/Premium активирован|Premium подтверждён/);
     expect(container.textContent).not.toContain('Пакет добавлен');
-    serverUsage = { ...PREMIUM, pack_pending: false, pack_questions_remaining: 50, gpt_messages_available: 0 };
+    serverUsage = { ...PREMIUM, pack_pending: false, pack_questions_remaining: 300, gpt_messages_available: 0 };
     await act(async () => jest.advanceTimersByTime(3000));
-    expect(container.textContent).toContain('Пакет добавлен: +50 вопросов.');
+    expect(container.textContent).toContain('Пакет добавлен: +300 вопросов.');
     expect(container.textContent).not.toMatch(/Premium активирован|Premium подтверждён/);
   });
 

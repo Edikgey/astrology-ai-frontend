@@ -39,7 +39,7 @@ const SESSION = { session_id: 'cs_live_fixture', client_secret: 'cs_live_fixture
 const ok = data => ({ ok: true, status: 200, json: async () => data });
 
 const PACK_WAIT = 'Проверяем оплату пакета. Не оплачивайте повторно — обновите страницу через минуту.';
-const PACK_ADDED = 'Пакет добавлен: +50 вопросов.';
+const PACK_ADDED = 'Пакет добавлен: +300 вопросов.';
 const PACK_STILL_CHECKING = 'Оплата пакета ещё проверяется. Не оплачивайте повторно — обновите страницу через минуту.';
 const packCount = n => `Вопросов из пакетов на аккаунте: ${n}. Если оплаченный пакет не появился через несколько минут, напишите в поддержку: lunariaai.support@gmail.com.`;
 const PREMIUM_WAIT = { stripe: 'Ожидаем подтверждение Premium от сервера…', lava: 'Ожидаем подтверждение оплаты от сервера…' };

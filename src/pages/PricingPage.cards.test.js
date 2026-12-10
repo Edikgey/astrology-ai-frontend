@@ -25,7 +25,7 @@ const cards = () => [...container.querySelectorAll('.pricing-grid > .pricing-car
 
 test('all four cards stand in one grid in the agreed order', async () => {
   await render();
-  expect(cards().map(c => c.querySelector('h3').textContent)).toEqual(['Бесплатно', 'Premium на месяц', 'Premium на год', '+50 вопросов']);
+  expect(cards().map(c => c.querySelector('h3').textContent)).toEqual(['Бесплатно', 'Premium на месяц', 'Premium на год', '+300 вопросов']);
   expect(cards()[2].classList.contains('popular')).toBe(true);
   expect(cards()[2].querySelector('.plan-tag').textContent).toBe('Выгоднее всего');
 });

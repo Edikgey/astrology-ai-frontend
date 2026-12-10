@@ -14,7 +14,7 @@ jest.mock('react-router-dom', () => ({
   Link: ({ to, children, ...props }) => <a href={to} {...props}>{children}</a>,
 }), { virtual: true });
 
-const OFFERS = { premium_year: true, question_pack: true, pack_size: 50 };
+const OFFERS = { premium_year: true, question_pack: true, pack_size: 300 };
 const FREE = { plan: 'free', free_beta_enabled: false, saved_charts_used: 1, saved_charts_limit: 3,
   gpt_messages_used: 2, gpt_messages_limit: 10, gpt_messages_reserved: 0, gpt_messages_available: 8,
   gpt_limit_type: 'lifetime', gpt_period_valid: true, stripe_checkout_available: true, lava_checkout_available: true,
@@ -70,7 +70,7 @@ describe.each([['guest', false], ['signed-in free account', true]])('FE-1 pricin
   test('shows the one-time question pack: price once, no subscription, never expires', async () => {
     await render();
     const text = page();
-    expect(text).toContain('+50 вопросов');
+    expect(text).toContain('+300 вопросов');
     expect(text).toContain('$4.99');
     expect(text).toContain('399 ₽');
     expect(text).toContain('один раз, без подписки');
@@ -91,11 +91,11 @@ describe.each([['guest', false], ['signed-in free account', true]])('FE-1 pricin
     await render();
     expect(page()).not.toContain('Premium на год');
     expect(page()).not.toContain('$69.99');
-    expect(page()).toContain('+50 вопросов');
+    expect(page()).toContain('+300 вопросов');
     await act(async () => root.unmount()); root = createRoot(container);
     publicConfig = { free_beta_enabled: false, offers: { ...OFFERS, question_pack: false } };
     await render();
-    expect(page()).not.toContain('+50 вопросов');
+    expect(page()).not.toContain('+300 вопросов');
     expect(page()).not.toContain('$4.99');
     expect(page()).toContain('Premium на год');
   });
@@ -105,7 +105,7 @@ describe.each([['guest', false], ['signed-in free account', true]])('FE-1 pricin
     await render();
     const text = page();
     expect(text).not.toContain('Premium на год');
-    expect(text).not.toContain('+50 вопросов');
+    expect(text).not.toContain('+300 вопросов');
     expect(text).toContain('$9.99');
     expect(text).toContain('10 AI-вопросов за всё время аккаунта');
   });
@@ -124,7 +124,7 @@ describe.each([['guest', false], ['signed-in free account', true]])('FE-1 pricin
     expect(text).toContain('Premium на год');
     expect(text).toContain('$69.99');
     expect(text).toContain('4 790 ₽');
-    expect(text).toContain('+50 вопросов');
+    expect(text).toContain('+300 вопросов');
     expect(text).toContain('$4.99');
     expect(text).toContain('399 ₽');
     expect(text).toContain('один раз, без подписки');
@@ -146,7 +146,7 @@ test('FE-1 guard: the account flags win over a public config that lists offers, 
   expect(page()).toContain('Исследуйте Lunaria без лимитов.');
   expect(page()).not.toContain('Premium на год');
   expect(page()).not.toContain('$69.99');
-  expect(page()).toContain('+50 вопросов');
+  expect(page()).toContain('+300 вопросов');
   expect(count(page(), PACK_NOTE)).toBe(1);
   await act(async () => root.unmount()); root = createRoot(container);
   serverUsage = { ...serverUsage, stripe_annual_checkout_available: true, lava_annual_checkout_available: true,
@@ -154,7 +154,7 @@ test('FE-1 guard: the account flags win over a public config that lists offers, 
   await render();
   expect(page()).toContain('Premium на год');
   expect(count(page(), YEAR_NOTE)).toBe(1);
-  expect(page()).not.toContain('+50 вопросов');
+  expect(page()).not.toContain('+300 вопросов');
   expect(page()).not.toContain('$4.99');
 });
 
@@ -166,12 +166,12 @@ test('FS-1: in the beta the account state still wins over a stale public config 
   await render();
   expect(page()).toContain('Исследуйте Lunaria без лимитов.');
   expect(page()).toContain('Premium на год');
-  expect(page()).toContain('+50 вопросов');
+  expect(page()).toContain('+300 вопросов');
 });
 
 test('FS-1: outside the beta no beta note is shown on any card', async () => {
   await render();
   expect(page()).toContain('Premium на год');
-  expect(page()).toContain('+50 вопросов');
+  expect(page()).toContain('+300 вопросов');
   expect(page()).not.toContain('Во время бета-теста');
 });

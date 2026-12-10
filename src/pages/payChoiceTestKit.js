@@ -16,9 +16,9 @@ export const PREMIUM = { ...FREE, plan: 'premium', saved_charts_limit: 10, gpt_m
   stripe_checkout_available: false, lava_checkout_available: false };
 export const BETA = { free_beta_enabled: true, saved_charts_limit: null, gpt_messages_limit: null,
   gpt_messages_available: null, gpt_limit_type: 'unlimited' };
-export const OFFERS = { premium_year: true, question_pack: true, pack_size: 50 };
+export const OFFERS = { premium_year: true, question_pack: true, pack_size: 300 };
 
-export const TITLES = { premium_month: 'Premium на месяц', premium_year: 'Premium на год', question_pack: '+50 вопросов' };
+export const TITLES = { premium_month: 'Premium на месяц', premium_year: 'Premium на год', question_pack: '+300 вопросов' };
 export const STRIPE_METHOD = 'Карта любой страны';
 export const LAVA_METHOD = 'Карта российского банка';
 export const STRIPE_LINE = 'Visa, Mastercard и другие карты. Оплата в долларах в окне Stripe.';
