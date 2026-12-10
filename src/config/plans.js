@@ -10,7 +10,7 @@ export const PLANS = {
 
 // Offer catalogue (decision 28). Display only: the server checks the real price at the provider before every payment,
 // and the browser sends nothing but the product name.
-export const PACK_SIZE = 50;
+export const PACK_SIZE = 300;
 export const PRODUCT_IDS = ["premium_month", "premium_year", "question_pack"];
 export const OFFER_TITLES = { premium_month: "Premium на месяц", premium_year: "Premium на год", question_pack: `+${PACK_SIZE} вопросов` };
 export const PRICES = {

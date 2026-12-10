@@ -24,7 +24,7 @@ describe('new client events carry one closed value and nothing else', () => {
     ['offer_option_selected', 'option', 'premium_year'],
   ])('%s rejects prices, ids, text, extra and missing keys', (name, key, good) => {
     expect(event({ name, properties: { [key]: good } })).not.toBeNull();
-    for (const value of ['69.99', '$69.99', '4790', 'price_CANARY', 'cs_live_CANARY', 'Premium на год', '+50 вопросов', 'user@example.test', '']) {
+    for (const value of ['69.99', '$69.99', '4790', 'price_CANARY', 'cs_live_CANARY', 'Premium на год', '+300 вопросов', 'user@example.test', '']) {
       expect(event({ name, properties: { [key]: value } })).toBeNull();
     }
     expect(event({ name, properties: { [key]: good, amount: 6999 } })).toBeNull();

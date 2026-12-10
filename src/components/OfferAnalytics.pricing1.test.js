@@ -99,9 +99,9 @@ describe('offer_option_selected: the chosen product, with the provider event unc
   test.each([
     ['Premium на месяц', /Stripe/i, 'premium_month', 'stripe'],
     ['Premium на год', /Stripe/i, 'premium_year', 'stripe'],
-    ['+50 вопросов', /Stripe/i, 'question_pack', 'stripe'],
+    ['+300 вопросов', /Stripe/i, 'question_pack', 'stripe'],
     ['Premium на год', /RUB|₽|рубл|Lava/i, 'premium_year', 'lava'],
-    ['+50 вопросов', /RUB|₽|рубл|Lava/i, 'question_pack', 'lava'],
+    ['+300 вопросов', /RUB|₽|рубл|Lava/i, 'question_pack', 'lava'],
   ])('%s via %s reports option %s once and payment_provider_selected for %s', async (title, provider, option, providerName) => {
     await render(); await clickText('Перейти на Premium');
     await pay(title, provider);

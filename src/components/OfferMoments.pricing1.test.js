@@ -24,7 +24,7 @@ const PREMIUM = { ...FREE, plan: 'premium', saved_charts_limit: 10, gpt_messages
   stripe_checkout_available: false, lava_checkout_available: false };
 const BETA = { ...FREE, free_beta_enabled: true, saved_charts_limit: null, gpt_messages_limit: null,
   gpt_messages_available: null, gpt_limit_type: 'unlimited' };
-const TITLES = ['Premium на месяц', 'Premium на год', '+50 вопросов'];
+const TITLES = ['Premium на месяц', 'Premium на год', '+300 вопросов'];
 const ok = data => ({ ok: true, status: 200, json: async () => data });
 const fail = (status, detail) => ({ ok: false, status, json: async () => ({ detail }) });
 let root, container, originalFetch, serverUsage;
@@ -96,8 +96,8 @@ describe('FE-2: the limit window by moment (outside the beta)', () => {
     await render();
     await act(async () => limit(limitError('GPT_LIMIT_REACHED', 'premium', 1000, 1000)));
     const dialog = modal();
-    expect(flat(dialog)).toContain('Вопросы Premium на этот месяц закончились. Новые 1000 — 12.12.2026 (UTC). Чтобы не ждать, купите пакет +50 вопросов.');
-    expect(optionButton(dialog, '+50 вопросов', STRIPE)).toBeDefined();
+    expect(flat(dialog)).toContain('Вопросы Premium на этот месяц закончились. Новые 1000 — 12.12.2026 (UTC). Чтобы не ждать, купите пакет +300 вопросов.');
+    expect(optionButton(dialog, '+300 вопросов', STRIPE)).toBeDefined();
     expect(optionButton(dialog, 'Premium на год', STRIPE)).toBeUndefined();
     expect(optionButton(dialog, 'Premium на месяц', STRIPE)).toBeUndefined();
     expect(flat(dialog)).not.toContain('Free');
@@ -111,7 +111,7 @@ describe('FE-2: the limit window by moment (outside the beta)', () => {
     expect(flat(dialog)).toContain('Бесплатно можно сохранить 3 карты. Удалите ненужную в «Мои карты» или перейдите на Premium — до 10 карт.');
     expect(optionButton(dialog, 'Premium на год', STRIPE)).toBeDefined();
     expect(optionButton(dialog, 'Premium на месяц', STRIPE)).toBeDefined();
-    expect(flat(dialog)).not.toContain('+50 вопросов');
+    expect(flat(dialog)).not.toContain('+300 вопросов');
     expect(flat(dialog)).not.toMatch(/пакет/i);
   });
 
@@ -130,7 +130,7 @@ describe('FE-2: the limit window by moment (outside the beta)', () => {
     const dialog = modal();
     expect(dialog.querySelector('h2').textContent).not.toBe('Бесплатные вопросы закончились');
     expect(flat(dialog)).not.toContain('Premium на год');
-    expect(flat(dialog)).not.toContain('+50 вопросов');
+    expect(flat(dialog)).not.toContain('+300 вопросов');
     expect(flat(dialog)).not.toMatch(/пакет/i);
   });
 });
