@@ -49,6 +49,20 @@ test('privacy describes actual processing and routes supplier identity without d
   expect(container.querySelector('a[href="/terms#supplier"]')).not.toBeNull();
 });
 
+test('terms no longer mention the free beta test', async () => {
+  await render(<TermsPage />);
+  expect(container.textContent).not.toMatch(/бета/i);
+  expect(container.textContent).toContain('Вопросы пакета не сгорают');
+});
+
+test('privacy names Microsoft Clarity, its isolated frame, fixed events and the Microsoft policy', async () => {
+  await render(<PrivacyPage />);
+  const text = container.textContent;
+  for (const value of ['Microsoft Clarity', 'отдельном скрытом фрейме', 'только названия фиксированных событий',
+    'Записи действий на страницах Lunaria Clarity не получает', 'ни в PostHog, ни в Clarity', 'PostHog и Clarity данные']) expect(text).toContain(value);
+  expect(container.querySelector('a[href="https://privacy.microsoft.com/privacystatement"]')).not.toBeNull();
+});
+
 test('support offers direct email, safe payment-information instructions and management links', async () => {
   await render(<SupportPage />);
   expect(container.querySelector('a[href="mailto:lunariaai.support@gmail.com"]')).not.toBeNull();
@@ -68,7 +82,7 @@ test.each([TermsPage, PrivacyPage, RefundPage, SupportPage])('legal page heading
 test.each([TermsPage, PrivacyPage, RefundPage, SupportPage])('legal page has an accessible heading, current revision and all policy links', async Page => {
   await render(<Page />);
   expect(container.querySelectorAll('h1')).toHaveLength(1);
-  expect(container.querySelector('time').dateTime).toBe(Page===PrivacyPage?'2026-11-04':'2026-10-06');
+  expect(container.querySelector('time').dateTime).toBe(Page===SupportPage?'2026-10-06':'2026-12-10');
   const emails = [...container.querySelectorAll('a[href^="mailto:"]')];
   expect(emails.length).toBeGreaterThan(0);
   for (const email of emails) {
